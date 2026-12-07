@@ -92,6 +92,9 @@ The `fresho` Vercel project is linked to this repo. Required env vars (Productio
 - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` = the project's publishable key
 
 Push to `main` → Vercel builds and deploys automatically.
+Live: https://fresho-kronos-e421.vercel.app — if visitors hit a Vercel login wall, turn off
+**Deployment Protection** in the Vercel project settings (the team default protects all
+non-custom domains).
 
 ## Deliberately not in v1
 
