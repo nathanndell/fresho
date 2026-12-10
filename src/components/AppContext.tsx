@@ -147,6 +147,22 @@ export function FreshoProvider({ children }: { children: ReactNode }) {
         }
         setUser(u);
 
+        // Theme: an account preference wins only when this device has none saved.
+        try {
+          const { applyTheme, storedTheme } = await import("@/lib/theme");
+          if (!storedTheme()) {
+            const { data: prof } = await supabase
+              .from("profiles")
+              .select("theme_preference")
+              .eq("id", u.id)
+              .maybeSingle();
+            const pref = (prof as { theme_preference?: string } | null)?.theme_preference;
+            if (pref === "light" || pref === "dark") applyTheme(pref);
+          }
+        } catch {
+          // Theme is cosmetic — never block loading the app on it.
+        }
+
         const { data: m, error: mErr } = await supabase
           .from("memberships")
           .select("id,business_id,user_id,role,created_at,business:businesses(*)")

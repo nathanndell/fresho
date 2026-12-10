@@ -1,4 +1,4 @@
-export type Plan = "free" | "plus";
+export type Plan = "free" | "premium" | "multi_site";
 export type Role = "owner" | "manager" | "staff";
 export type IngredientStatus = "active" | "used" | "binned";
 

@@ -23,7 +23,12 @@ palette, Bricolage Grotesque + DM Sans type, and the Today → Stock → Alerts 
 - **Alerts** — database-generated expiry alerts (expired / today / within 3 days) with unread
   badges, mark-read and dismiss
 - **Free plan limit** — 10 active ingredients, enforced in the UI *and* by a Postgres trigger
-  (`FREE_LIMIT_REACHED`), with the Fresho Plus upsell sheet (£6/mo placeholder — checkout in v1.1)
+  (`FREE_LIMIT_REACHED`), with the Fresho Premium upsell (£14.99/mo or £149/yr — checkout later)
+- **Plans** — Free / Premium / Multi-Site are defined in one registry (`src/lib/plans.ts`).
+  Multi-Site (up to 3 sites, group dashboard, cross-site waste comparison, site-scoped roles,
+  consolidated exports, 50 seats, priority support) is a **waitlist** while demand is validated:
+  first 20 joiners get 3 months free at launch, next 30 get 1 month (see `join_multi_site_waitlist`)
+- **Appearance** — dark/light theme toggle in Settings, saved per device and per account
 - **Team-ready** — businesses, memberships with owner/manager/staff roles, link-based invites
   with email-matched acceptance (`accept_business_invite` RPC), activity log
 - **PWA** — installable, mobile-first, safe-area aware, reduced-motion support

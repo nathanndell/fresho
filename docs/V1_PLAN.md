@@ -45,6 +45,14 @@
        Protection (Project Settings → Deployment Protection) so the public can reach it;
        the team default currently SSO-walls all non-custom domains
 
+## Added 2026-12-10 (post-v1)
+
+- Dark/light theme (Settings → Appearance; `profiles.theme_preference` + device storage)
+- Premium pricing finalised at £14.99/mo or £149/yr (plan renamed plus → premium in DB)
+- Multi-Site tier designed into `src/lib/plans.ts` + `businesses.plan` enum; sold as a waitlist
+  (`multi_site_waitlist` + `join_multi_site_waitlist` RPC) to validate demand — first 20 joiners
+  get 3 months free, next 30 get 1 month free
+
 ## Deliberately out of v1 (v1.1 candidates)
 
 - Email/push expiry digests, Stripe checkout for Plus, multi-business accounts

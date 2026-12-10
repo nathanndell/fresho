@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useFresho } from "./AppContext";
 import { AddIngredientDialog, UpgradeDialog } from "./AddIngredientDialog";
 import { Brand, Icons } from "./Branding";
+import { PLANS } from "@/lib/plans";
 import { FREE_LIMIT } from "@/lib/types";
 
 const TABS = [
@@ -16,22 +17,22 @@ const TABS = [
 
 export function Meter() {
   const { activeCount, business, setDialog } = useFresho();
-  const isPlus = business?.plan === "plus";
-  const pct = isPlus ? 100 : Math.min(100, (activeCount / FREE_LIMIT) * 100);
+  const paidPlan = business && business.plan !== "free" ? business.plan : null;
+  const pct = paidPlan ? 100 : Math.min(100, (activeCount / FREE_LIMIT) * 100);
   return (
     <button
-      className={`meter${!isPlus && activeCount >= FREE_LIMIT ? " full" : ""}`}
+      className={`meter${!paidPlan && activeCount >= FREE_LIMIT ? " full" : ""}`}
       onClick={() => setDialog({ kind: "upgrade" })}
       aria-label={
-        isPlus
-          ? `${activeCount} ingredients tracked on Fresho Plus`
+        paidPlan
+          ? `${activeCount} ingredients tracked on ${PLANS[paidPlan].name}`
           : `${activeCount} of ${FREE_LIMIT} free ingredients used. See plans`
       }
     >
       <i>
         <b style={{ width: `${pct}%` }} />
       </i>
-      {isPlus ? `${activeCount} tracked · Plus` : `${activeCount} / ${FREE_LIMIT} free`}
+      {paidPlan ? `${activeCount} tracked · ${PLANS[paidPlan].name.replace("Fresho ", "")}` : `${activeCount} / ${FREE_LIMIT} free`}
     </button>
   );
 }

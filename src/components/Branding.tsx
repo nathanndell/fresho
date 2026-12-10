@@ -19,12 +19,17 @@ export function Brand({ height = 32 }: { height?: number }) {
     <span className="brand">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
+        className="brand-lockup"
         src="/brand/fresho-lockup.png"
         alt="Fresho"
         width={2406}
         height={672}
         style={{ height, width: "auto", display: "block" }}
       />
+      <span className="brand-fallback" aria-hidden="true">
+        <Logo size={height} />
+        Fresho
+      </span>
     </span>
   );
 }
