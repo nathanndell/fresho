@@ -242,7 +242,8 @@ export function FreshoProvider({ children }: { children: ReactNode }) {
         return;
       }
       await logActivity(status, item);
-      void loadAlerts(businessRef.current!.id);
+      const bid = businessRef.current?.id;
+      if (bid) void loadAlerts(bid);
       toast(`${item.name} marked ${status}`, {
         actionLabel: "Undo",
         onAction: () => void restoreItem(item),

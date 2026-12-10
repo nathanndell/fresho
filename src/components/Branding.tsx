@@ -24,7 +24,7 @@ export function Brand({ height = 32 }: { height?: number }) {
         alt="Fresho"
         width={2406}
         height={672}
-        style={{ height, width: "auto", display: "block" }}
+        style={{ height, width: "auto" }}
       />
       <span className="brand-fallback" aria-hidden="true">
         <Logo size={height} />
