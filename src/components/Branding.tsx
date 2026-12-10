@@ -1,17 +1,30 @@
+/** Fresho logo mark — from the approved generated brand artwork (public/brand/). */
 export function Logo({ size = 32 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true">
-      <circle cx="12" cy="12" r="10" fill="#FFC24B" />
-      <circle cx="21" cy="11" r="7" fill="#FF6B57" opacity=".9" />
-      <path d="M4 28c2-8 14-10 24-4v4z" fill="#7A66FF" />
-    </svg>
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src="/brand/fresho-icon.png"
+      alt=""
+      aria-hidden="true"
+      width={708}
+      height={688}
+      style={{ width: size, height: "auto", display: "block", flex: "none" }}
+    />
   );
 }
 
-export function Brand() {
+/** Full horizontal lockup (icon + Fresho wordmark) from the approved brand artwork. */
+export function Brand({ height = 32 }: { height?: number }) {
   return (
     <span className="brand">
-      <Logo /> Fresho
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/brand/fresho-lockup.png"
+        alt="Fresho"
+        width={2406}
+        height={672}
+        style={{ height, width: "auto", display: "block" }}
+      />
     </span>
   );
 }

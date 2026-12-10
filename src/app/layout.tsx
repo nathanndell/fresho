@@ -6,7 +6,25 @@ export const metadata: Metadata = {
   description:
     "Fresho helps small food businesses track ingredient expiry dates: scan a barcode, confirm the date, and see what to use today.",
   manifest: "/manifest.webmanifest",
-  icons: { icon: "/icon.svg", apple: "/icon.svg" },
+  icons: {
+    icon: [
+      { url: "/favicon-64.png", sizes: "64x64", type: "image/png" },
+      { url: "/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icon-512.png", sizes: "512x512", type: "image/png" },
+    ],
+    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
+  },
+  openGraph: {
+    title: "Fresho — use it before you lose it",
+    description:
+      "Scan ingredients, confirm the expiry date, and see what to use today. Expiry tracking for small food businesses.",
+    images: [{ url: "/brand/fresho-og.png", width: 1200, height: 630, alt: "Fresho logo" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Fresho — use it before you lose it",
+    images: ["/brand/fresho-og.png"],
+  },
   appleWebApp: { capable: true, statusBarStyle: "black-translucent", title: "Fresho" },
 };
 
