@@ -41,7 +41,7 @@
 10. [x] Settings: business rename, plan card, team list, invite creation + copy link + accept flow, activity log
 11. [x] Quality: Vitest unit tests for date logic, loading/empty/error states, a11y labels, PWA manifest
 12. [x] Ship: PR into `main`, Vercel project `fresho` with Supabase env vars, deployment READY
-       at https://fresho-kronos-e421.vercel.app — **owner action:** disable Vercel Deployment
+       at https://getfresho.vercel.app — **owner action:** disable Vercel Deployment
        Protection (Project Settings → Deployment Protection) so the public can reach it;
        the team default currently SSO-walls all non-custom domains
 
