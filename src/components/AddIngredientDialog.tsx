@@ -1,11 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { BrowserMultiFormatReader, type IScannerControls } from "@zxing/browser";
 import { useFresho, type IngredientInput } from "./AppContext";
 import { Artwork, Icons } from "./Branding";
 import { isoOffset } from "@/lib/dates";
 import { isValidBarcode, lookupBarcode } from "@/lib/barcode";
+import { PLANS, annualSaving, formatGBP } from "@/lib/plans";
 import { CATEGORIES, FREE_LIMIT, LOCATIONS, UNITS, type BarcodeProduct, type Ingredient } from "@/lib/types";
 
 type Step = "choice" | "scan" | "form";
@@ -429,7 +431,9 @@ function Scanner({ onCode, onManual }: { onCode: (code: string) => void; onManua
 
 export function UpgradeDialog() {
   const { dialog, setDialog, business, activeCount, toast } = useFresho();
+  const router = useRouter();
   const dlgRef = useRef<HTMLDialogElement>(null);
+  const [billing, setBilling] = useState<"monthly" | "annual">("monthly");
   const open = dialog.kind === "upgrade";
 
   useEffect(() => {
@@ -441,11 +445,13 @@ export function UpgradeDialog() {
 
   if (!open) return null;
   const hitLimit = dialog.kind === "upgrade" && dialog.hitLimit;
+  const premium = PLANS.premium;
+  const paid = business && business.plan !== "free";
 
   return (
     <dialog
       ref={dlgRef}
-      aria-label="Fresho Plus"
+      aria-label="Fresho Premium"
       onClose={() => setDialog({ kind: "closed" })}
       onClick={(e) => {
         if (e.target === dlgRef.current) setDialog({ kind: "closed" });
@@ -455,33 +461,62 @@ export function UpgradeDialog() {
         <Artwork />
         <div className="sheet">
           <div className="head">
-            <h2>{hitLimit ? `You are using all ${FREE_LIMIT} free slots` : "Fresho Plus"}</h2>
+            <h2>{hitLimit ? `You are using all ${FREE_LIMIT} free slots` : "Fresho Premium"}</h2>
             <button className="x" onClick={() => setDialog({ kind: "closed" })} aria-label="Close" style={{ color: "var(--ink)" }}>
               ✕
             </button>
           </div>
           <p>
             {business?.name ?? "Your business"} is tracking {activeCount} of {FREE_LIMIT} free ingredients
-            {business?.plan === "plus" ? " on Fresho Plus." : ". Free covers expiry alerts for your first 10. Plus tracks unlimited ingredients and unlocks every feature."}
+            {paid
+              ? ` on ${PLANS[business.plan].name}.`
+              : ". Free covers expiry alerts for your first 10. Premium tracks unlimited ingredients and unlocks every feature."}
           </p>
-          {business?.plan !== "plus" && (
+          {!paid && (
             <>
+              <div className="seg" role="group" aria-label="Billing period">
+                <button aria-pressed={billing === "monthly"} onClick={() => setBilling("monthly")}>
+                  Monthly
+                </button>
+                <button aria-pressed={billing === "annual"} onClick={() => setBilling("annual")}>
+                  Annual · save {formatGBP(annualSaving(premium))}
+                </button>
+              </div>
               <p className="price">
-                £6<small> / month</small>
+                {billing === "monthly" ? (
+                  <>
+                    {formatGBP(premium.monthlyPrice!)}
+                    <small> / month</small>
+                  </>
+                ) : (
+                  <>
+                    {formatGBP(premium.annualPrice!)}
+                    <small> / year</small>
+                  </>
+                )}
               </p>
               <ul style={{ paddingLeft: 20, display: "grid", gap: 6 }}>
-                <li>Unlimited ingredients & locations</li>
-                <li>Team invites for the whole kitchen</li>
-                <li>Waste reports & supplier insights</li>
+                {premium.features.map((f) => (
+                  <li key={f}>{f}</li>
+                ))}
               </ul>
               <button
                 className="btn primary"
                 onClick={() => {
                   setDialog({ kind: "closed" });
-                  toast("Fresho Plus checkout opens soon — your free plan hasn't changed.");
+                  toast("Premium checkout opens soon — your free plan hasn't changed.");
                 }}
               >
-                Get Fresho Plus
+                Get Fresho Premium
+              </button>
+              <button
+                className="btn ghost"
+                onClick={() => {
+                  setDialog({ kind: "closed" });
+                  router.push("/settings#plans");
+                }}
+              >
+                Running multiple sites? Join the Multi-Site waitlist
               </button>
             </>
           )}

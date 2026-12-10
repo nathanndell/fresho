@@ -2,6 +2,9 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useFresho } from "@/components/AppContext";
+import { WaitlistForm } from "@/components/WaitlistForm";
+import { PLANS, PLAN_ORDER, annualSaving, formatGBP } from "@/lib/plans";
+import { useTheme, type Theme } from "@/lib/theme";
 import { FREE_LIMIT, type ActivityRow, type InviteRow, type MemberRow } from "@/lib/types";
 
 export default function SettingsPage() {
@@ -15,8 +18,20 @@ export default function SettingsPage() {
   const [inviteRole, setInviteRole] = useState<"manager" | "staff">("staff");
   const [inviting, setInviting] = useState(false);
 
+  const [theme, setThemeState] = useTheme();
+  const [billing, setBilling] = useState<"monthly" | "annual">("monthly");
+
   const canManage = membership?.role === "owner" || membership?.role === "manager";
-  const isPlus = business?.plan === "plus";
+  const currentPlan = business?.plan ?? "free";
+  const isPaid = currentPlan !== "free";
+
+  async function changeTheme(t: Theme) {
+    setThemeState(t);
+    if (user) {
+      await supabase.from("profiles").update({ theme_preference: t }).eq("id", user.id);
+    }
+    toast(t === "light" ? "Light mode on" : "Dark mode on");
+  }
 
   const load = useCallback(async () => {
     if (!business) return;
@@ -90,6 +105,21 @@ export default function SettingsPage() {
       <h1>Settings</h1>
       <p className="date">{business?.name}</p>
 
+      <section className="panel" aria-label="Appearance">
+        <h2>Appearance</h2>
+        <div className="seg" role="group" aria-label="Colour theme">
+          <button aria-pressed={theme === "dark"} onClick={() => void changeTheme("dark")}>
+            Dark
+          </button>
+          <button aria-pressed={theme === "light"} onClick={() => void changeTheme("light")}>
+            Light
+          </button>
+        </div>
+        <p className="help" style={{ margin: 0 }}>
+          Dark is Fresho&apos;s kitchen-at-6am original. Your choice is saved on this device and to your account.
+        </p>
+      </section>
+
       <section className="panel" aria-label="Business">
         <h2>Business</h2>
         <form onSubmit={saveBusiness} style={{ display: "grid", gap: "var(--s3)" }}>
@@ -107,22 +137,72 @@ export default function SettingsPage() {
         <div>
           <div className="kv"><span>Signed in as</span><b>{user?.email}</b></div>
           <div className="kv"><span>Your role</span><b style={{ textTransform: "capitalize" }}>{membership?.role}</b></div>
-          <div className="kv"><span>Active ingredients</span><b>{activeCount}{isPlus ? "" : ` / ${FREE_LIMIT}`}</b></div>
+          <div className="kv"><span>Active ingredients</span><b>{activeCount}{isPaid ? "" : ` / ${FREE_LIMIT}`}</b></div>
         </div>
       </section>
 
-      <section className="panel" aria-label="Plan">
-        <h2>{isPlus ? "Fresho Plus" : "Free plan"}</h2>
+      <section className="panel" id="plans" aria-label="Plan and billing">
+        <h2>Plan &amp; billing</h2>
         <p className="help" style={{ margin: 0 }}>
-          {isPlus
-            ? "Unlimited ingredients, team invites and every feature unlocked."
-            : `Free covers ${FREE_LIMIT} active ingredients with expiry alerts. Plus tracks unlimited ingredients and unlocks every feature.`}
+          You&apos;re on <b style={{ color: "var(--text)" }}>{PLANS[currentPlan].name}</b>. Premium checkout opens soon — prices below are final.
         </p>
-        {!isPlus && (
-          <button className="btn primary" onClick={() => setDialog({ kind: "upgrade" })}>
-            See Fresho Plus
+        <div className="seg" role="group" aria-label="Billing period">
+          <button aria-pressed={billing === "monthly"} onClick={() => setBilling("monthly")}>
+            Monthly
           </button>
-        )}
+          <button aria-pressed={billing === "annual"} onClick={() => setBilling("annual")}>
+            Annual · save {formatGBP(annualSaving(PLANS.premium))}
+          </button>
+        </div>
+
+        <div className="plans">
+          {PLAN_ORDER.map((id) => {
+            const plan = PLANS[id];
+            const isCurrent = id === currentPlan;
+            return (
+              <article key={id} className={`plan-card${isCurrent ? " current" : ""}`}>
+                {plan.status === "waitlist" ? (
+                  <span className="plan-badge soon">Coming soon</span>
+                ) : isCurrent ? (
+                  <span className="plan-badge">Current plan</span>
+                ) : null}
+                <h3>{plan.name}</h3>
+                <p className="tagline">{plan.tagline}</p>
+                {plan.id === "premium" ? (
+                  <p className="plan-price">
+                    {billing === "monthly" ? formatGBP(plan.monthlyPrice!) : formatGBP(plan.annualPrice!)}
+                    <small>{billing === "monthly" ? " / month" : " / year"}</small>
+                  </p>
+                ) : plan.monthlyPrice !== null ? (
+                  <p className="plan-price">
+                    {formatGBP(plan.monthlyPrice)}
+                    <small> forever</small>
+                  </p>
+                ) : (
+                  <p className="plan-price">
+                    Waitlist<small> pricing at launch</small>
+                  </p>
+                )}
+                <ul>
+                  {plan.features.map((f) => (
+                    <li key={f}>{f}</li>
+                  ))}
+                </ul>
+                {isCurrent ? (
+                  <button className="btn ghost" disabled>
+                    Current plan
+                  </button>
+                ) : plan.id === "premium" ? (
+                  <button className="btn primary" onClick={() => setDialog({ kind: "upgrade" })}>
+                    Get Premium
+                  </button>
+                ) : plan.id === "multi_site" ? (
+                  <WaitlistForm />
+                ) : null}
+              </article>
+            );
+          })}
+        </div>
       </section>
 
       <section className="panel" aria-label="Team">
